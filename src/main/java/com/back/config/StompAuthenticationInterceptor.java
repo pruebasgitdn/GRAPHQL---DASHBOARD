@@ -1,5 +1,6 @@
 package com.back.config;
 
+import com.back.security.UserDetailsImpl;
 import com.back.services.AuthenticationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.Message;
@@ -11,6 +12,8 @@ import org.springframework.messaging.support.MessageHeaderAccessor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
+
+import static java.lang.System.out;
 
 
 //Verificar la autenticidad del usaurio para permitirle
@@ -46,6 +49,8 @@ public class StompAuthenticationInterceptor  implements ChannelInterceptor {
             String authHeader =
                     accessor.getFirstNativeHeader("Authorization");
 
+            out.println("auth Header en Back StompAuth.java: "+ authHeader);
+
             if (authHeader == null ||
                     !authHeader.startsWith("Bearer ")) {
                 throw new IllegalArgumentException(
@@ -61,6 +66,8 @@ public class StompAuthenticationInterceptor  implements ChannelInterceptor {
 
             UserDetails user =
                     authenticationService.validateToken(token);
+
+            UserDetailsImpl userDetails = (UserDetailsImpl ) user;
 
             var authentication =
                     new UsernamePasswordAuthenticationToken(

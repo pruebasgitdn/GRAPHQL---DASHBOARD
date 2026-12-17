@@ -30,11 +30,13 @@ public class WebSocketConfig implements WebGraphQlInterceptor {
 
         // Authorization del header
         String authHeader = request.getHeaders().getFirst("Authorization");
+
+
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
 
-           String headerToken = authHeader.substring(7);
+            String headerToken = authHeader.substring(7);
 
-            if(authenticationService.isAccessToken(authHeader)){
+            if(authenticationService.isAccessToken(headerToken)){
                 token = headerToken;
             }
         }
@@ -79,17 +81,22 @@ public class WebSocketConfig implements WebGraphQlInterceptor {
             System.out.println("WSOCKET USER AUTHENTICATED: " + userDetails.getUsername());
 
 
-            // INYECTAR CONTEXTO GRAPHQL + SECURITY
+            // INYECTAR CONTEXTO => Creando el contenedor vacio y luego
+            // Asignandolo esa misma authenticacion
 
-//
+
             //SecurituContext en los att del request del graph y ..
             // meter la autenticacion
             SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
             securityContext.setAuthentication(authentication);
 
+            //Establecer contexto con la autenticacion
+           SecurityContextHolder.setContext(securityContext);
             request.configureExecutionInput((executionInput, builder) ->
                     builder.graphQLContext(Map.of("user", userDetails)).build()
             );
+
+
 
             return chain.next(request)
                     .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication));

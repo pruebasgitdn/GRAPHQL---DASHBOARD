@@ -16,24 +16,6 @@ import java.util.UUID;
 public interface ConversationRepository extends JpaRepository<Conversation, UUID> {
 
 
-//    select *
-//    from conversations
-//    c join
-//    conversation_members
-//    cm on
-//    cm.conversation_id =
-//    c.id join
-//    users u
-//    on u.id =
-//    cm.user_id where
-//    c.type ='DIRECT'
-//    and cm.
-//
-//    user_id
-//    in('8622aec2-0bd9-4af7-8d4f-a9ddd0be0f8c','b4bafdfc-fa7a-4cb9-87a6-e746f65efb3e');
-
-
-
     //mimso orden(atributos) en el dto para el query q aca en el repo
     @Query("""
     SELECT new com.back.entities.dto.ConversationDTO(
@@ -57,6 +39,9 @@ public interface ConversationRepository extends JpaRepository<Conversation, UUID
             @Param("userOne") UUID userOne,
             @Param("userTwo") UUID userTwo
     );
+
+
+
 
 
 

@@ -1,6 +1,7 @@
 package com.back.config;
 import com.back.security.JwtAuthenticationFilter;
 import com.back.services.AuthenticationService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -50,8 +51,11 @@ public class SecurityConfig {
                                 // GraphQL
                                 .requestMatchers("/graphql").permitAll()
 
+                                .requestMatchers("/ws", "/ws/**").permitAll()
+
+
                                 // de resto
-                                .anyRequest().permitAll()
+                                .anyRequest().authenticated()
 
                 ).csrf(csrf -> csrf.disable())
                 .sessionManagement(session ->
@@ -63,6 +67,7 @@ public class SecurityConfig {
 
         return http.build();
     }
+
 
 
 

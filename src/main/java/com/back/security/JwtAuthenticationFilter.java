@@ -104,6 +104,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         return header.substring(7);
     }
 
+    //No validar esto ...
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+
+        String path = request.getServletPath();
+
+        return path.startsWith("/auth/")
+                || path.equals("/ws")
+                || path.startsWith("/ws/");
+    }
+
+
 
 
 

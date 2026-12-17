@@ -23,8 +23,7 @@ public class ConversationServicesImpl implements ConversationServices {
     @Override
     public ConversationDTO findDirectConversationBetweenTwoUsersService(UUID userOne, UUID userTwo) {
 
-
-
+        
       return  conversationRepository
                 .findDirectConversationBetweenTwoUsers(userOne, userTwo)
                 .orElseThrow(() ->

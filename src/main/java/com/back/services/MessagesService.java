@@ -8,4 +8,12 @@ import java.util.UUID;
 public interface MessagesService  {
 
     List<MessagesDTO> getMessagesByConversationId(UUID conversationId, UUID auth);
+
+    MessagesDTO sendDirectMessage(
+                                  String content,
+                                  UUID senderId,
+                                  UUID receiverId
+                                  );
+
+
 }

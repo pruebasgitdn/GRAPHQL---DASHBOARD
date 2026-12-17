@@ -1,9 +1,14 @@
 package com.back.controllers;
 
 
+import com.back.entities.User;
+import com.back.entities.dto.MessagesDTO;
 import com.back.entities.dto.PrivateMessageRequest;
 import com.back.entities.dto.PrivateMessageResponse;
+import com.back.entities.dto.SendMessageDTO;
+import com.back.repositories.UserRepository;
 import com.back.security.UserDetailsImpl;
+import com.back.services.MessagesService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.handler.annotation.MessageMapping;
@@ -12,6 +17,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 
 import java.security.Principal;
+import java.util.UUID;
 
 @Controller
 @RequiredArgsConstructor
@@ -22,14 +28,17 @@ public class ChatController {
     // componente para enviar mensajes en tiempo real mediante
     // websocket usando protocolos como stomp
     private final SimpMessagingTemplate messagingTemplate;
+    private final UserRepository userRepository;
+    private final MessagesService messagesService;
 
 
     //private final ChatMessageService chatMessageService;
 
 
+    //Al cliente (STOMP) publicar al /chat.private ejecutar ...
     @MessageMapping("/chat.private")
-    public void sendPrivMessage(
-            PrivateMessageRequest request,
+    public MessagesDTO sendPrivMessage(
+            SendMessageDTO request,
             Principal authentication
     ) {
         if (authentication == null ) {
@@ -38,19 +47,39 @@ public class ChatController {
             );
         }
 
-        String username = authentication.getName();
 
-var response = new PrivateMessageResponse(
-        username,
-        request.content()
-);
 
-System.out.println("Respuesta sendPRivMessage; "+response);
-        messagingTemplate.convertAndSendToUser(
-                request.receptorUsername(),
-                "/queue/messages",
-                response
+        System.out.println("Content request /chat.private: "+ request);
+
+
+        User sender = userRepository.findByEmail(authentication.getName())
+                .orElseThrow(() ->
+                        new RuntimeException("Emisor no encontrado"));
+
+        User receiver = userRepository.findById(request.receiverId())
+                .orElseThrow(() ->
+                        new RuntimeException("Destinatario no encontrado"));
+
+        //Invocar servicio de sendDirectMessage
+        MessagesDTO responseService = messagesService.sendDirectMessage(request.content(),sender.getId(),receiver.getId());
+
+
+        System.out.println("Respuesta sendPrivMessage: "+responseService);
+
+//        messagingTemplate.convertAndSendToUser(
+//                receiver.getEmail(),
+//                "/queue/messages",
+//                responseService
+//        );
+
+        messagingTemplate.convertAndSend(
+                "/topic/conversations/" + responseService.conversationId(),
+                responseService
         );
+
+        return  responseService;
+
+
     }
 
 
@@ -77,7 +106,7 @@ System.out.println("Respuesta sendPRivMessage; "+response);
 
     @MessageMapping("/chat.send")
     public void sendMessage(
-            String payload,
+            SendMessageDTO payload,
             Principal authentication
             ) {
     if (authentication == null ) {
@@ -86,14 +115,19 @@ System.out.println("Respuesta sendPRivMessage; "+response);
             );
         }
 
-        String username = authentication.getName();
+    // Servicio mensaje guardar =>
 
-        String response = "User: "+ username+ " Message: "+payload;
+
+
+        User receiver = userRepository.findById(payload.receiverId())
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+
 
         messagingTemplate.convertAndSendToUser(
-                username,
+              receiver.getId().toString(),
                 "/queue/messages",
-                response
+                payload.content()
         );
     }
 

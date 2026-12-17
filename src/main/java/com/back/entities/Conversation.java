@@ -16,10 +16,12 @@ import java.util.UUID;
 public class Conversation {
 
     @Id
+    @Column(nullable = false)
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private ConversationType type;
 
     private String name;
@@ -35,7 +37,7 @@ public class Conversation {
     private Project project;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "created_by")
+    @JoinColumn(name = "created_by",nullable=false)
     private User createdBy;
 
     private LocalDateTime createdAt;

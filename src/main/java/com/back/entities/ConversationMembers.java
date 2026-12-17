@@ -10,8 +10,6 @@ import java.util.UUID;
 
 //miembros del chat
 
-//TODO: validar en el backend -> service q no se cree dos veces
-//la misma relacion es decir la misma conversacion dos veces
 @Entity
 @Table(
         name = "conversation_members",
@@ -41,6 +39,17 @@ public class ConversationMembers {
     private LocalDateTime lastReadAt;
     //private LocalDateTime mutedUntil;
     private boolean active = true;
+
+
+    public ConversationMembers() {
+    }
+
+    public ConversationMembers(Conversation conversation, User user) {
+        this.conversation = conversation;
+        this.user = user;
+        this.joinedAt = LocalDateTime.now();
+        this.active = true;
+    }
 
 
 }
